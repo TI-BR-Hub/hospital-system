@@ -1,0 +1,10 @@
+#!/bin/bash
+
+commit_regex='^(build|chore|ci|docs|feat|fix|perf|refactor|revert|style|test)(\([a-z0-9_-]+\))?!?: .{10,}$'
+
+if ! grep -qE "$commit_regex" "$1"; then
+  echo "Commit inválido!"
+  echo "Use: tipo(escopo): descrição com pelo menos 10 caracteres"
+  echo "Exemplo: feat(db): add patient connection setup"
+  exit 1
+fi
