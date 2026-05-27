@@ -1,63 +1,112 @@
 # hospital-system
 
-Simple hospital system built with Python and MySQL.
+Sistema hospitalar simples desenvolvido com Python e MySQL.
 
-## Requirements
+## Requisitos
 
 - Python 3.12+
-- MySQL
+- Docker
 - Git
 
-## Setup
+## Configuração
 
-Create and activate a virtual environment:
+Crie e ative um ambiente virtual:
 
 ```bash
 python -m venv venv
 source venv/bin/activate
 ```
 
-Install dependencies:
+Instale as dependências:
 
 ```bash
 pip install -r requirements.txt
 ```
 
-Create your local environment file:
+Crie o arquivo local de variáveis de ambiente:
 
 ```bash
 cp .env.example .env
 ```
 
-Then update `.env` with your local database credentials.
+Depois, atualize o `.env` com as credenciais do seu banco de dados local.
 
-## Environment Variables
+## Banco de Dados com Docker
 
-| Variable | Description | Default |
+Este projeto usa Docker para subir um MySQL local de desenvolvimento.
+
+Inicie o banco:
+
+```bash
+docker compose up -d
+```
+
+Verifique se o container está rodando:
+
+```bash
+docker compose ps
+```
+
+Pare o banco:
+
+```bash
+docker compose down
+```
+
+Pare o banco e apague os dados locais:
+
+```bash
+docker compose down -v
+```
+
+Use `docker compose down -v` apenas quando quiser recriar o banco do zero.
+
+## Schema do Banco
+
+As mudanças de estrutura do banco devem ficar versionadas na pasta `database/`.
+
+- `database/schema.sql`: criação e alteração de tabelas.
+- `database/seeds.sql`: dados iniciais ou dados de teste.
+
+Com o MySQL do Docker rodando, aplique o schema:
+
+```bash
+docker exec -i hospital_mysql mysql -u hospital_user -phospital_password hospital_system < database/schema.sql
+```
+
+Para aplicar dados de teste:
+
+```bash
+docker exec -i hospital_mysql mysql -u hospital_user -phospital_password hospital_system < database/seeds.sql
+```
+
+## Variáveis de Ambiente
+
+| Variável | Descrição | Padrão |
 | --- | --- | --- |
-| `DB_HOST` | MySQL host | `localhost` |
-| `DB_PORT` | MySQL port | `3306` |
-| `DB_USER` | MySQL user | Required |
-| `DB_PASSWORD` | MySQL password | Required |
-| `DB_NAME` | MySQL database name | Required |
+| `DB_HOST` | Host do MySQL | `localhost` |
+| `DB_PORT` | Porta local do MySQL via Docker | `3307` |
+| `DB_USER` | Usuário do MySQL | `hospital_user` |
+| `DB_PASSWORD` | Senha do MySQL | `hospital_password` |
+| `DB_NAME` | Nome do banco de dados MySQL | `hospital_system` |
 
-## Commit Standard
+## Padrão de Commit
 
-This project uses a local Git hook to validate commit messages with a Conventional Commits style.
+Este projeto usa um hook local do Git para validar mensagens de commit no estilo Conventional Commits.
 
-Enable the hooks after cloning:
+Ative os hooks depois de clonar o projeto:
 
 ```bash
 git config core.hooksPath .githooks
 ```
 
-Commit messages must follow this format:
+As mensagens de commit devem seguir este formato:
 
 ```text
 tipo(escopo): descrição com pelo menos 10 caracteres
 ```
 
-Examples:
+Exemplos:
 
 ```text
 feat(db): add patient connection setup
@@ -65,8 +114,38 @@ fix(auth): validate user password field
 docs(readme): document project setup
 ```
 
-Allowed types:
+Tipos permitidos:
 
 ```text
 build, chore, ci, docs, feat, fix, perf, refactor, revert, style, test
+```
+
+## Fluxo de Branches
+
+Este projeto usa um fluxo simples de branches:
+
+- `main`: branch estável, com código pronto para entrega.
+- `develop`: branch de integração para trabalhos concluídos antes de irem para `main`.
+- `feature/*`: branches para novas funcionalidades.
+- `fix/*`: branches para correções de bugs.
+
+Crie uma nova branch de funcionalidade a partir da `develop`:
+
+```bash
+git checkout develop
+git checkout -b feature/patient-registration
+```
+
+Faça o merge do trabalho concluído de volta na `develop`:
+
+```bash
+git checkout develop
+git merge feature/patient-registration
+```
+
+Faça o merge da `develop` na `main` quando o código estiver estável:
+
+```bash
+git checkout main
+git merge develop
 ```
