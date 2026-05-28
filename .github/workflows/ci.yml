@@ -1,0 +1,65 @@
+name: Continuous Integration
+
+on:
+  push:
+    branches:
+      - main
+      - develop
+      - "feature/**"
+      - "fix/**"
+  pull_request:
+    branches:
+      - main
+      - develop
+
+jobs:
+  python:
+    name: Python checks
+    runs-on: ubuntu-latest
+
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: hospital_system
+          MYSQL_USER: hospital_user
+          MYSQL_PASSWORD: hospital_password
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -u hospital_user -phospital_password"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=5
+
+    env:
+      DB_HOST: 127.0.0.1
+      DB_PORT: 3306
+      DB_USER: hospital_user
+      DB_PASSWORD: hospital_password
+      DB_NAME: hospital_system
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt
+
+      - name: Compile Python files
+        run: python -m compileall app
+
+      - name: Validate database schema and seeds
+        run: |
+          docker exec $(docker ps --filter ancestor=mysql:8.4 --format "{{.ID}}") \
+            mysql -u hospital_user -phospital_password hospital_system < database/schema.sql
+
+          docker exec $(docker ps --filter ancestor=mysql:8.4 --format "{{.ID}}") \
+            mysql -u hospital_user -phospital_password hospital_system < database/seeds.sql
