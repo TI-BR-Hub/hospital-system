@@ -120,6 +120,50 @@ Tipos permitidos:
 build, chore, ci, docs, feat, fix, perf, refactor, revert, style, test
 ```
 
+## GitHub Actions
+
+Este projeto usa GitHub Actions para automação de CI e organização de issues.
+
+### Continuous Integration
+
+O workflow `Continuous Integration` roda automaticamente em:
+
+- `push` para `main`, `develop`, `feature/**` e `fix/**`.
+- `pull_request` para `main` e `develop`.
+
+Ele executa as seguintes validações:
+
+- instala as dependências do `requirements.txt`;
+- compila os arquivos Python;
+- sobe um MySQL temporário;
+- aplica `database/schema.sql`;
+- aplica `database/seeds.sql`.
+
+O objetivo é garantir que o projeto continua funcionando em um ambiente limpo, não apenas na máquina local.
+
+### Auto Assign Issues
+
+O workflow `Auto Assign Issues` roda quando uma nova issue é aberta.
+
+Ele tenta atribuir automaticamente a issue para a pessoa que a criou. Isso ajuda a evitar issues sem responsável.
+
+Esse workflow precisa estar na branch `main` para funcionar com eventos de issues.
+
+## Issues e Milestones
+
+As issues devem ser usadas para organizar tarefas pequenas e objetivas.
+
+Exemplos:
+
+```text
+Criar função para atualizar paciente
+Criar queries para médicos
+Adicionar testes para queries de pacientes
+Criar menu inicial no terminal
+```
+
+Use a milestone `v0.1 - Base funcional` para tarefas relacionadas à primeira versão funcional do sistema.
+
 ## Fluxo de Branches
 
 Este projeto usa um fluxo simples de branches:
